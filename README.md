@@ -11,7 +11,7 @@ TypeScript로 구현하는 RAG (Retrieval Augmented Generation) 시스템
 | Day | 주제 | 상태 |
 |-----|------|------|
 | Day 1 | RAG 개념과 아키텍처 | ✅ 완료 |
-| Day 2 | 문서 처리와 청킹 전략 | 🔜 예정 |
+| Day 2 | 문서 처리와 청킹 전략 | ✅ 완료 |
 | Day 3 | 임베딩과 벡터 데이터베이스 | 🔜 예정 |
 | Day 4 | 검색 최적화와 리랭킹 | 🔜 예정 |
 | Day 5 | Claude 통합과 답변 생성 | 🔜 예정 |
@@ -63,12 +63,20 @@ my-first-rag/
 ├── src/
 │   ├── index.ts              # 진입점
 │   ├── rag/
-│   │   └── simple-rag.ts     # SimpleRAG 클래스
-│   ├── types/
-│   │   └── index.ts          # 타입 정의
-│   └── utils/                # 유틸리티 (향후 추가)
+│   │   ├── simple-rag.ts     # SimpleRAG 클래스 (Day 1)
+│   │   ├── loaders/          # 문서 로더 (Day 2)
+│   │   │   ├── text-loader.ts
+│   │   │   └── markdown-loader.ts
+│   │   ├── chunkers/         # 청킹 전략 (Day 2)
+│   │   │   ├── fixed-size-chunker.ts
+│   │   │   └── recursive-chunker.ts
+│   │   └── pipeline/         # 처리 파이프라인 (Day 2)
+│   │       └── ingestion-pipeline.ts
+│   └── types/
+│       └── index.ts          # 타입 정의
 ├── examples/
-│   └── day1-basic.ts         # Day 1 예제
+│   ├── day1-basic.ts         # Day 1 예제
+│   └── day2-chunking.ts      # Day 2 예제 (예정)
 ├── documents/                 # 인덱싱할 문서들
 ├── .env.example              # 환경 변수 템플릿
 ├── package.json
@@ -120,6 +128,78 @@ interface Source {
   content: string;
   metadata: DocumentMetadata;
   score: number;
+}
+```
+
+## Day 2: 문서 처리와 청킹
+
+Day 2에서는 문서를 로드하고 청킹하는 기능을 구현합니다:
+
+### 문서 로더 (Document Loaders)
+
+```typescript
+import { TextLoader, MarkdownLoader } from 'my-first-rag';
+
+// 텍스트 파일 로드
+const textLoader = new TextLoader();
+const textDocs = await textLoader.load('document.txt');
+
+// 마크다운 파일 로드 (frontmatter + 섹션 분리)
+const mdLoader = new MarkdownLoader();
+const mdDocs = await mdLoader.load('document.md');
+```
+
+### 청킹 전략 (Chunking Strategies)
+
+```typescript
+import { FixedSizeChunker, RecursiveChunker } from 'my-first-rag';
+
+// 고정 크기 청킹 (기본 1000자, 200자 오버랩)
+const fixedChunker = new FixedSizeChunker({
+  chunkSize: 1000,
+  chunkOverlap: 200,
+});
+
+// 재귀적 청킹 (의미 단위 분할)
+const recursiveChunker = new RecursiveChunker(1000, ['\n\n', '\n', '. ', ' ', '']);
+
+const chunks = recursiveChunker.chunk(document);
+```
+
+### 인제스션 파이프라인
+
+```typescript
+import { IngestionPipeline, TextLoader, RecursiveChunker } from 'my-first-rag';
+
+// 로더와 청커 조합
+const pipeline = new IngestionPipeline(
+  new TextLoader(),
+  new RecursiveChunker(500)
+);
+
+// 단일 파일 처리
+const chunks = await pipeline.run('document.txt');
+
+// 여러 파일 일괄 처리
+const allChunks = await pipeline.runBatch(['doc1.txt', 'doc2.txt', 'doc3.txt']);
+```
+
+### Day 2 타입 정의
+
+```typescript
+interface DocumentChunk {
+  content: string;
+  metadata: {
+    source: string;
+    chunkIndex?: number;
+    chunkTotal?: number;
+    [key: string]: unknown;
+  };
+}
+
+interface ChunkerConfig {
+  chunkSize: number;
+  chunkOverlap: number;
 }
 ```
 

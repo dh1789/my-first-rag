@@ -53,3 +53,42 @@ export interface RAGSystem {
   ingest(documents: Document[]): Promise<void>;
   query(question: string): Promise<Answer>;
 }
+
+// ============================================
+// Day 2: Document Processing & Chunking Types
+// ============================================
+
+/**
+ * 청킹된 문서 조각
+ */
+export interface DocumentChunk {
+  content: string;
+  metadata: DocumentMetadata & {
+    chunkIndex?: number;
+    chunkTotal?: number;
+  };
+}
+
+/**
+ * 청커 설정
+ */
+export interface ChunkerConfig {
+  chunkSize: number;
+  chunkOverlap: number;
+  separators?: string[];
+  minChunkSize?: number;
+}
+
+/**
+ * 문서 로더 인터페이스
+ */
+export interface DocumentLoaderInterface {
+  load(source: string): Promise<DocumentChunk[]>;
+}
+
+/**
+ * 청커 인터페이스
+ */
+export interface ChunkerInterface {
+  chunk(document: DocumentChunk): DocumentChunk[];
+}
