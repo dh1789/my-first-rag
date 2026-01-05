@@ -92,3 +92,77 @@ export interface DocumentLoaderInterface {
 export interface ChunkerInterface {
   chunk(document: DocumentChunk): DocumentChunk[];
 }
+
+// ============================================
+// Day 3: Embedding & Vector Database Types
+// ============================================
+
+/**
+ * 임베딩 벡터 (숫자 배열)
+ */
+export type EmbeddingVector = number[];
+
+/**
+ * 임베딩 설정
+ */
+export interface EmbedderConfig {
+  apiKey: string;
+  model?: string;
+}
+
+/**
+ * 임베딩 결과
+ */
+export interface EmbeddingResult {
+  embedding: EmbeddingVector;
+  model: string;
+  usage: {
+    totalTokens: number;
+  };
+}
+
+/**
+ * 임베더 인터페이스
+ */
+export interface EmbedderInterface {
+  embed(text: string): Promise<EmbeddingResult>;
+  embedBatch(texts: string[]): Promise<EmbeddingResult[]>;
+}
+
+/**
+ * 벡터 저장소 설정
+ */
+export interface VectorStoreConfig {
+  supabaseUrl: string;
+  supabaseKey: string;
+  tableName?: string;
+}
+
+/**
+ * 벡터와 함께 저장되는 문서
+ */
+export interface VectorDocument {
+  id?: string;
+  content: string;
+  embedding: EmbeddingVector;
+  metadata: DocumentMetadata;
+}
+
+/**
+ * 검색 결과
+ */
+export interface SearchResult {
+  id: string;
+  content: string;
+  metadata: DocumentMetadata;
+  similarity: number;
+}
+
+/**
+ * 벡터 저장소 인터페이스
+ */
+export interface VectorStoreInterface {
+  store(documents: VectorDocument[]): Promise<string[]>;
+  search(embedding: EmbeddingVector, limit?: number): Promise<SearchResult[]>;
+  delete(ids: string[]): Promise<void>;
+}

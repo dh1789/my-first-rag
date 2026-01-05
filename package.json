@@ -29,8 +29,10 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.52.0",
+    "@supabase/supabase-js": "^2.89.0",
     "dotenv": "^16.4.5",
     "gray-matter": "^4.0.3",
+    "voyageai": "^0.1.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {
